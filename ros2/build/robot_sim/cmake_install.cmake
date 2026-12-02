@@ -1,8 +1,8 @@
-# Install script for directory: /home/nicolas/Downloads/PB_Ros2.ws/src/robot_sim
+# Install script for directory: /home/nicolas/Downloads/PB_Ros2.ws/ros2/src/robot_sim
 
 # Set the install prefix
 if(NOT DEFINED CMAKE_INSTALL_PREFIX)
-  set(CMAKE_INSTALL_PREFIX "/home/nicolas/Downloads/PB_Ros2.ws/install/robot_sim")
+  set(CMAKE_INSTALL_PREFIX "/home/nicolas/Downloads/PB_Ros2.ws/ros2/install/robot_sim")
 endif()
 string(REGEX REPLACE "/$" "" CMAKE_INSTALL_PREFIX "${CMAKE_INSTALL_PREFIX}")
 
@@ -43,7 +43,7 @@ if(NOT DEFINED CMAKE_OBJDUMP)
 endif()
 
 if(CMAKE_INSTALL_COMPONENT STREQUAL "Unspecified" OR NOT CMAKE_INSTALL_COMPONENT)
-  include("/home/nicolas/Downloads/PB_Ros2.ws/build/robot_sim/ament_cmake_symlink_install/ament_cmake_symlink_install.cmake")
+  include("/home/nicolas/Downloads/PB_Ros2.ws/ros2/build/robot_sim/ament_cmake_symlink_install/ament_cmake_symlink_install.cmake")
 endif()
 
 if(CMAKE_INSTALL_COMPONENT)
@@ -54,5 +54,5 @@ endif()
 
 string(REPLACE ";" "\n" CMAKE_INSTALL_MANIFEST_CONTENT
        "${CMAKE_INSTALL_MANIFEST_FILES}")
-file(WRITE "/home/nicolas/Downloads/PB_Ros2.ws/build/robot_sim/${CMAKE_INSTALL_MANIFEST}"
+file(WRITE "/home/nicolas/Downloads/PB_Ros2.ws/ros2/build/robot_sim/${CMAKE_INSTALL_MANIFEST}"
      "${CMAKE_INSTALL_MANIFEST_CONTENT}")

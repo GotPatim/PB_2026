@@ -23,7 +23,7 @@ function(ament_cmake_symlink_install_directory cmake_current_source_dir)
 
   # make destination absolute path and ensure that it exists
   if(NOT IS_ABSOLUTE "${ARG_DESTINATION}")
-    set(ARG_DESTINATION "/home/nicolas/Downloads/PB_Ros2.ws/install/robot_sim/${ARG_DESTINATION}")
+    set(ARG_DESTINATION "/home/nicolas/Downloads/PB_Ros2.ws/ros2/install/robot_sim/${ARG_DESTINATION}")
   endif()
   if(NOT EXISTS "${ARG_DESTINATION}")
     file(MAKE_DIRECTORY "${ARG_DESTINATION}")
@@ -128,7 +128,7 @@ function(ament_cmake_symlink_install_files cmake_current_source_dir)
 
   # make destination an absolute path and ensure that it exists
   if(NOT IS_ABSOLUTE "${ARG_DESTINATION}")
-    set(ARG_DESTINATION "/home/nicolas/Downloads/PB_Ros2.ws/install/robot_sim/${ARG_DESTINATION}")
+    set(ARG_DESTINATION "/home/nicolas/Downloads/PB_Ros2.ws/ros2/install/robot_sim/${ARG_DESTINATION}")
   endif()
   if(NOT EXISTS "${ARG_DESTINATION}")
     file(MAKE_DIRECTORY "${ARG_DESTINATION}")
@@ -186,7 +186,7 @@ function(ament_cmake_symlink_install_programs cmake_current_source_dir)
 
   # make destination an absolute path and ensure that it exists
   if(NOT IS_ABSOLUTE "${ARG_DESTINATION}")
-    set(ARG_DESTINATION "/home/nicolas/Downloads/PB_Ros2.ws/install/robot_sim/${ARG_DESTINATION}")
+    set(ARG_DESTINATION "/home/nicolas/Downloads/PB_Ros2.ws/ros2/install/robot_sim/${ARG_DESTINATION}")
   endif()
   if(NOT EXISTS "${ARG_DESTINATION}")
     file(MAKE_DIRECTORY "${ARG_DESTINATION}")
@@ -256,7 +256,7 @@ function(ament_cmake_symlink_install_targets)
 
     # make destination an absolute path and ensure that it exists
     if(NOT IS_ABSOLUTE "${destination}")
-      set(destination "/home/nicolas/Downloads/PB_Ros2.ws/install/robot_sim/${destination}")
+      set(destination "/home/nicolas/Downloads/PB_Ros2.ws/ros2/install/robot_sim/${destination}")
     endif()
     if(NOT EXISTS "${destination}")
       file(MAKE_DIRECTORY "${destination}")
@@ -316,46 +316,46 @@ message(STATUS "Execute custom install script")
 # begin of custom install code
 
 # install(DIRECTORY "worlds" "config" "launch" "DESTINATION" "share/robot_sim")
-ament_cmake_symlink_install_directory("/home/nicolas/Downloads/PB_Ros2.ws/src/robot_sim" DIRECTORY "worlds" "config" "launch" "DESTINATION" "share/robot_sim")
+ament_cmake_symlink_install_directory("/home/nicolas/Downloads/PB_Ros2.ws/ros2/src/robot_sim" DIRECTORY "worlds" "config" "launch" "DESTINATION" "share/robot_sim")
 
-# install(FILES "/home/nicolas/Downloads/PB_Ros2.ws/build/robot_sim/ament_cmake_index/share/ament_index/resource_index/package_run_dependencies/robot_sim" "DESTINATION" "share/ament_index/resource_index/package_run_dependencies")
-ament_cmake_symlink_install_files("/home/nicolas/Downloads/PB_Ros2.ws/src/robot_sim" FILES "/home/nicolas/Downloads/PB_Ros2.ws/build/robot_sim/ament_cmake_index/share/ament_index/resource_index/package_run_dependencies/robot_sim" "DESTINATION" "share/ament_index/resource_index/package_run_dependencies")
+# install(FILES "/home/nicolas/Downloads/PB_Ros2.ws/ros2/build/robot_sim/ament_cmake_index/share/ament_index/resource_index/package_run_dependencies/robot_sim" "DESTINATION" "share/ament_index/resource_index/package_run_dependencies")
+ament_cmake_symlink_install_files("/home/nicolas/Downloads/PB_Ros2.ws/ros2/src/robot_sim" FILES "/home/nicolas/Downloads/PB_Ros2.ws/ros2/build/robot_sim/ament_cmake_index/share/ament_index/resource_index/package_run_dependencies/robot_sim" "DESTINATION" "share/ament_index/resource_index/package_run_dependencies")
 
-# install(FILES "/home/nicolas/Downloads/PB_Ros2.ws/build/robot_sim/ament_cmake_index/share/ament_index/resource_index/parent_prefix_path/robot_sim" "DESTINATION" "share/ament_index/resource_index/parent_prefix_path")
-ament_cmake_symlink_install_files("/home/nicolas/Downloads/PB_Ros2.ws/src/robot_sim" FILES "/home/nicolas/Downloads/PB_Ros2.ws/build/robot_sim/ament_cmake_index/share/ament_index/resource_index/parent_prefix_path/robot_sim" "DESTINATION" "share/ament_index/resource_index/parent_prefix_path")
+# install(FILES "/home/nicolas/Downloads/PB_Ros2.ws/ros2/build/robot_sim/ament_cmake_index/share/ament_index/resource_index/parent_prefix_path/robot_sim" "DESTINATION" "share/ament_index/resource_index/parent_prefix_path")
+ament_cmake_symlink_install_files("/home/nicolas/Downloads/PB_Ros2.ws/ros2/src/robot_sim" FILES "/home/nicolas/Downloads/PB_Ros2.ws/ros2/build/robot_sim/ament_cmake_index/share/ament_index/resource_index/parent_prefix_path/robot_sim" "DESTINATION" "share/ament_index/resource_index/parent_prefix_path")
 
 # install(FILES "/opt/ros/jazzy/share/ament_cmake_core/cmake/environment_hooks/environment/ament_prefix_path.sh" "DESTINATION" "share/robot_sim/environment")
-ament_cmake_symlink_install_files("/home/nicolas/Downloads/PB_Ros2.ws/src/robot_sim" FILES "/opt/ros/jazzy/share/ament_cmake_core/cmake/environment_hooks/environment/ament_prefix_path.sh" "DESTINATION" "share/robot_sim/environment")
+ament_cmake_symlink_install_files("/home/nicolas/Downloads/PB_Ros2.ws/ros2/src/robot_sim" FILES "/opt/ros/jazzy/share/ament_cmake_core/cmake/environment_hooks/environment/ament_prefix_path.sh" "DESTINATION" "share/robot_sim/environment")
 
-# install(FILES "/home/nicolas/Downloads/PB_Ros2.ws/build/robot_sim/ament_cmake_environment_hooks/ament_prefix_path.dsv" "DESTINATION" "share/robot_sim/environment")
-ament_cmake_symlink_install_files("/home/nicolas/Downloads/PB_Ros2.ws/src/robot_sim" FILES "/home/nicolas/Downloads/PB_Ros2.ws/build/robot_sim/ament_cmake_environment_hooks/ament_prefix_path.dsv" "DESTINATION" "share/robot_sim/environment")
+# install(FILES "/home/nicolas/Downloads/PB_Ros2.ws/ros2/build/robot_sim/ament_cmake_environment_hooks/ament_prefix_path.dsv" "DESTINATION" "share/robot_sim/environment")
+ament_cmake_symlink_install_files("/home/nicolas/Downloads/PB_Ros2.ws/ros2/src/robot_sim" FILES "/home/nicolas/Downloads/PB_Ros2.ws/ros2/build/robot_sim/ament_cmake_environment_hooks/ament_prefix_path.dsv" "DESTINATION" "share/robot_sim/environment")
 
 # install(FILES "/opt/ros/jazzy/share/ament_cmake_core/cmake/environment_hooks/environment/path.sh" "DESTINATION" "share/robot_sim/environment")
-ament_cmake_symlink_install_files("/home/nicolas/Downloads/PB_Ros2.ws/src/robot_sim" FILES "/opt/ros/jazzy/share/ament_cmake_core/cmake/environment_hooks/environment/path.sh" "DESTINATION" "share/robot_sim/environment")
+ament_cmake_symlink_install_files("/home/nicolas/Downloads/PB_Ros2.ws/ros2/src/robot_sim" FILES "/opt/ros/jazzy/share/ament_cmake_core/cmake/environment_hooks/environment/path.sh" "DESTINATION" "share/robot_sim/environment")
 
-# install(FILES "/home/nicolas/Downloads/PB_Ros2.ws/build/robot_sim/ament_cmake_environment_hooks/path.dsv" "DESTINATION" "share/robot_sim/environment")
-ament_cmake_symlink_install_files("/home/nicolas/Downloads/PB_Ros2.ws/src/robot_sim" FILES "/home/nicolas/Downloads/PB_Ros2.ws/build/robot_sim/ament_cmake_environment_hooks/path.dsv" "DESTINATION" "share/robot_sim/environment")
+# install(FILES "/home/nicolas/Downloads/PB_Ros2.ws/ros2/build/robot_sim/ament_cmake_environment_hooks/path.dsv" "DESTINATION" "share/robot_sim/environment")
+ament_cmake_symlink_install_files("/home/nicolas/Downloads/PB_Ros2.ws/ros2/src/robot_sim" FILES "/home/nicolas/Downloads/PB_Ros2.ws/ros2/build/robot_sim/ament_cmake_environment_hooks/path.dsv" "DESTINATION" "share/robot_sim/environment")
 
-# install(FILES "/home/nicolas/Downloads/PB_Ros2.ws/build/robot_sim/ament_cmake_environment_hooks/local_setup.bash" "DESTINATION" "share/robot_sim")
-ament_cmake_symlink_install_files("/home/nicolas/Downloads/PB_Ros2.ws/src/robot_sim" FILES "/home/nicolas/Downloads/PB_Ros2.ws/build/robot_sim/ament_cmake_environment_hooks/local_setup.bash" "DESTINATION" "share/robot_sim")
+# install(FILES "/home/nicolas/Downloads/PB_Ros2.ws/ros2/build/robot_sim/ament_cmake_environment_hooks/local_setup.bash" "DESTINATION" "share/robot_sim")
+ament_cmake_symlink_install_files("/home/nicolas/Downloads/PB_Ros2.ws/ros2/src/robot_sim" FILES "/home/nicolas/Downloads/PB_Ros2.ws/ros2/build/robot_sim/ament_cmake_environment_hooks/local_setup.bash" "DESTINATION" "share/robot_sim")
 
-# install(FILES "/home/nicolas/Downloads/PB_Ros2.ws/build/robot_sim/ament_cmake_environment_hooks/local_setup.sh" "DESTINATION" "share/robot_sim")
-ament_cmake_symlink_install_files("/home/nicolas/Downloads/PB_Ros2.ws/src/robot_sim" FILES "/home/nicolas/Downloads/PB_Ros2.ws/build/robot_sim/ament_cmake_environment_hooks/local_setup.sh" "DESTINATION" "share/robot_sim")
+# install(FILES "/home/nicolas/Downloads/PB_Ros2.ws/ros2/build/robot_sim/ament_cmake_environment_hooks/local_setup.sh" "DESTINATION" "share/robot_sim")
+ament_cmake_symlink_install_files("/home/nicolas/Downloads/PB_Ros2.ws/ros2/src/robot_sim" FILES "/home/nicolas/Downloads/PB_Ros2.ws/ros2/build/robot_sim/ament_cmake_environment_hooks/local_setup.sh" "DESTINATION" "share/robot_sim")
 
-# install(FILES "/home/nicolas/Downloads/PB_Ros2.ws/build/robot_sim/ament_cmake_environment_hooks/local_setup.zsh" "DESTINATION" "share/robot_sim")
-ament_cmake_symlink_install_files("/home/nicolas/Downloads/PB_Ros2.ws/src/robot_sim" FILES "/home/nicolas/Downloads/PB_Ros2.ws/build/robot_sim/ament_cmake_environment_hooks/local_setup.zsh" "DESTINATION" "share/robot_sim")
+# install(FILES "/home/nicolas/Downloads/PB_Ros2.ws/ros2/build/robot_sim/ament_cmake_environment_hooks/local_setup.zsh" "DESTINATION" "share/robot_sim")
+ament_cmake_symlink_install_files("/home/nicolas/Downloads/PB_Ros2.ws/ros2/src/robot_sim" FILES "/home/nicolas/Downloads/PB_Ros2.ws/ros2/build/robot_sim/ament_cmake_environment_hooks/local_setup.zsh" "DESTINATION" "share/robot_sim")
 
-# install(FILES "/home/nicolas/Downloads/PB_Ros2.ws/build/robot_sim/ament_cmake_environment_hooks/local_setup.dsv" "DESTINATION" "share/robot_sim")
-ament_cmake_symlink_install_files("/home/nicolas/Downloads/PB_Ros2.ws/src/robot_sim" FILES "/home/nicolas/Downloads/PB_Ros2.ws/build/robot_sim/ament_cmake_environment_hooks/local_setup.dsv" "DESTINATION" "share/robot_sim")
+# install(FILES "/home/nicolas/Downloads/PB_Ros2.ws/ros2/build/robot_sim/ament_cmake_environment_hooks/local_setup.dsv" "DESTINATION" "share/robot_sim")
+ament_cmake_symlink_install_files("/home/nicolas/Downloads/PB_Ros2.ws/ros2/src/robot_sim" FILES "/home/nicolas/Downloads/PB_Ros2.ws/ros2/build/robot_sim/ament_cmake_environment_hooks/local_setup.dsv" "DESTINATION" "share/robot_sim")
 
-# install(FILES "/home/nicolas/Downloads/PB_Ros2.ws/build/robot_sim/ament_cmake_environment_hooks/package.dsv" "DESTINATION" "share/robot_sim")
-ament_cmake_symlink_install_files("/home/nicolas/Downloads/PB_Ros2.ws/src/robot_sim" FILES "/home/nicolas/Downloads/PB_Ros2.ws/build/robot_sim/ament_cmake_environment_hooks/package.dsv" "DESTINATION" "share/robot_sim")
+# install(FILES "/home/nicolas/Downloads/PB_Ros2.ws/ros2/build/robot_sim/ament_cmake_environment_hooks/package.dsv" "DESTINATION" "share/robot_sim")
+ament_cmake_symlink_install_files("/home/nicolas/Downloads/PB_Ros2.ws/ros2/src/robot_sim" FILES "/home/nicolas/Downloads/PB_Ros2.ws/ros2/build/robot_sim/ament_cmake_environment_hooks/package.dsv" "DESTINATION" "share/robot_sim")
 
-# install(FILES "/home/nicolas/Downloads/PB_Ros2.ws/build/robot_sim/ament_cmake_index/share/ament_index/resource_index/packages/robot_sim" "DESTINATION" "share/ament_index/resource_index/packages")
-ament_cmake_symlink_install_files("/home/nicolas/Downloads/PB_Ros2.ws/src/robot_sim" FILES "/home/nicolas/Downloads/PB_Ros2.ws/build/robot_sim/ament_cmake_index/share/ament_index/resource_index/packages/robot_sim" "DESTINATION" "share/ament_index/resource_index/packages")
+# install(FILES "/home/nicolas/Downloads/PB_Ros2.ws/ros2/build/robot_sim/ament_cmake_index/share/ament_index/resource_index/packages/robot_sim" "DESTINATION" "share/ament_index/resource_index/packages")
+ament_cmake_symlink_install_files("/home/nicolas/Downloads/PB_Ros2.ws/ros2/src/robot_sim" FILES "/home/nicolas/Downloads/PB_Ros2.ws/ros2/build/robot_sim/ament_cmake_index/share/ament_index/resource_index/packages/robot_sim" "DESTINATION" "share/ament_index/resource_index/packages")
 
-# install(FILES "/home/nicolas/Downloads/PB_Ros2.ws/build/robot_sim/ament_cmake_core/robot_simConfig.cmake" "/home/nicolas/Downloads/PB_Ros2.ws/build/robot_sim/ament_cmake_core/robot_simConfig-version.cmake" "DESTINATION" "share/robot_sim/cmake")
-ament_cmake_symlink_install_files("/home/nicolas/Downloads/PB_Ros2.ws/src/robot_sim" FILES "/home/nicolas/Downloads/PB_Ros2.ws/build/robot_sim/ament_cmake_core/robot_simConfig.cmake" "/home/nicolas/Downloads/PB_Ros2.ws/build/robot_sim/ament_cmake_core/robot_simConfig-version.cmake" "DESTINATION" "share/robot_sim/cmake")
+# install(FILES "/home/nicolas/Downloads/PB_Ros2.ws/ros2/build/robot_sim/ament_cmake_core/robot_simConfig.cmake" "/home/nicolas/Downloads/PB_Ros2.ws/ros2/build/robot_sim/ament_cmake_core/robot_simConfig-version.cmake" "DESTINATION" "share/robot_sim/cmake")
+ament_cmake_symlink_install_files("/home/nicolas/Downloads/PB_Ros2.ws/ros2/src/robot_sim" FILES "/home/nicolas/Downloads/PB_Ros2.ws/ros2/build/robot_sim/ament_cmake_core/robot_simConfig.cmake" "/home/nicolas/Downloads/PB_Ros2.ws/ros2/build/robot_sim/ament_cmake_core/robot_simConfig-version.cmake" "DESTINATION" "share/robot_sim/cmake")
 
-# install(FILES "/home/nicolas/Downloads/PB_Ros2.ws/src/robot_sim/package.xml" "DESTINATION" "share/robot_sim")
-ament_cmake_symlink_install_files("/home/nicolas/Downloads/PB_Ros2.ws/src/robot_sim" FILES "/home/nicolas/Downloads/PB_Ros2.ws/src/robot_sim/package.xml" "DESTINATION" "share/robot_sim")
+# install(FILES "/home/nicolas/Downloads/PB_Ros2.ws/ros2/src/robot_sim/package.xml" "DESTINATION" "share/robot_sim")
+ament_cmake_symlink_install_files("/home/nicolas/Downloads/PB_Ros2.ws/ros2/src/robot_sim" FILES "/home/nicolas/Downloads/PB_Ros2.ws/ros2/src/robot_sim/package.xml" "DESTINATION" "share/robot_sim")

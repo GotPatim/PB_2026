@@ -1,9 +1,14 @@
 import math
+import struct
+
 import rclpy
 import serial
 from rclpy.node import Node
 from geometry_msgs.msg import Twist
 from sensor_msgs.msg import JointState
+
+from Movement.uart_protocol import (FrameParser, pack_frame,
+                                    CMD_FMT, ENC_FMT, CMD_SIZE)
 
 
 # Só para testes do HWInterface
@@ -21,7 +26,7 @@ class FakeESP(Node):
         self.tpr = self.get_parameter('ticks_per_rev').value
 
         self.ser = serial.Serial(self.get_parameter('port').value, 115200, timeout=0)
-        self.rx_buf = ''
+        self.parser = FrameParser(CMD_SIZE)
         self.pos = {'left_wheel_joint': 0.0, 'right_wheel_joint': 0.0}   # rad
         self.prev_ticks = None
         self.prev_time = None
@@ -38,20 +43,14 @@ class FakeESP(Node):
             self.pos[name] = p
 
     def read_serial(self):
-        self.rx_buf += self.ser.read(self.ser.in_waiting).decode(errors='ignore')
-        while '\n' in self.rx_buf:
-            line, self.rx_buf = self.rx_buf.split('\n', 1)
-            p = line.strip().split(',')
-            if len(p) == 3 and p[0] == 'V':
-                try:
-                    wl, wr = float(p[1]), float(p[2])      # rad/s
-                except ValueError:
-                    continue
-                cmd = Twist()
-                cmd.linear.x = self.r * (wl + wr) / 2.0
-                cmd.angular.z = self.r * (wr - wl) / self.L
-                self.gz_cmd_pub.publish(cmd)
-                self.last_cmd = self.get_clock().now()
+        data = self.ser.read(self.ser.in_waiting)
+        for payload in self.parser.feed(data):
+            wl, wr = struct.unpack(CMD_FMT, payload)      # rad/s
+            cmd = Twist()
+            cmd.linear.x = self.r * (wl + wr) / 2.0
+            cmd.angular.z = self.r * (wr - wl) / self.L
+            self.gz_cmd_pub.publish(cmd)
+            self.last_cmd = self.get_clock().now()
 
     def watchdog(self):    # o ESP real para os motores sem comando
         if (self.get_clock().now() - self.last_cmd).nanoseconds > 5e8:
@@ -71,10 +70,14 @@ class FakeESP(Node):
                 wr = (tr - self.prev_ticks[1]) / k / dt
         self.prev_ticks, self.prev_time = (tl, tr), now
 
-        self.ser.write(f'E,{tl},{tr},{wl:.3f},{wr:.3f}\n'.encode())
+        self.ser.write(pack_frame(struct.pack(ENC_FMT, tl, tr, wl, wr)))
 
 
 def main(args=None):
     rclpy.init(args=args)
     rclpy.spin(FakeESP())
     rclpy.shutdown()
+
+
+if __name__ == '__main__':
+    main()

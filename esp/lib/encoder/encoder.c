@@ -4,6 +4,7 @@ pcnt_unit_handle_t selected_encoder_L;
 pcnt_unit_handle_t selected_encoder_R;
 
 static const char *TAG = "ENCODER";
+static enc_state_t s_state_L, s_state_R;
 
 pcnt_unit_handle_t init_encoder(encoder_side_t side){ 
     pcnt_unit_handle_t side_handler = NULL;
@@ -59,16 +60,33 @@ pcnt_unit_handle_t init_encoder(encoder_side_t side){
     return side_handler;
 }
 
-int get_encoder_vel(pcnt_unit_handle_t handler){ 
-    int count = 0;
-
-    ESP_ERROR_CHECK(pcnt_unit_get_count(handler, &count)); 
-    pcnt_unit_clear_count(handler); 
-    return count;
+// escolhe o estado conforme o handle (selected_encoder_L/R precisam receber o retorno de init_encoder)
+static enc_state_t *state_of(pcnt_unit_handle_t h) {
+    return (h == selected_encoder_L) ? &s_state_L : &s_state_R;
 }
 
-int get_encoder_position(pcnt_unit_handle_t handler){ 
-    int count = 0; 
-    ESP_ERROR_CHECK(pcnt_unit_get_count(handler, &count)); 
-    return count;
+/* Retorna a velocidade em rad/s. Chame UMA vez por ciclo por encoder. */
+float get_encoder_vel(pcnt_unit_handle_t handler) {
+    enc_state_t *s = state_of(handler);
+    int delta = 0;
+    int64_t now = esp_timer_get_time();   // µs
+
+    ESP_ERROR_CHECK(pcnt_unit_get_count(handler, &delta));
+    ESP_ERROR_CHECK(pcnt_unit_clear_count(handler));
+    s->ticks += delta;
+
+    float vel = 0.0f;
+    if (s->last_us != 0) {                // ignora o primeiro dt (inválido)
+        float dt = (now - s->last_us) / 1e6f;
+        if (dt > 0.0f) {
+            vel = ((float)delta / TICKS_PER_REV) * 2.0f * (float)M_PI / dt;
+        }
+    }
+    s->last_us = now;
+    return vel;
+}
+
+/* Ticks absolutos acumulados (atualizados pelo get_encoder_vel) */
+int32_t get_encoder_position(pcnt_unit_handle_t handler) {
+    return state_of(handler)->ticks;
 }

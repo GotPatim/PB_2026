@@ -3,8 +3,7 @@ source install/setup.bash
 ros2 launch robot_sim sim.launch.py
 
 #cria as portas seriais q o HW e a esp comunicam
-socat -d -d pty,raw,echo=0,link=/tmp/ttyESP pty,raw,echo=0,link=/tmp/ttyHW  
-
+socat -d -d pty,raw,echo=0,link=/tmp/ttyHW pty,raw,echo=0,link=/tmp/ttyESP
 
 colcon build --symlink-install --packages-select Movement
 source install/setup.bash

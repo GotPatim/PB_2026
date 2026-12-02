@@ -1,0 +1,6 @@
+Inicialmente:
+    ->Fazer o codigo reconehcer o verde do semaforo (Mais importante)
+Se der tempo:
+    ->Fazer o robo reconhecer as linhas que aparece na camera
+    ->Procurar como fazer o robo andar com base nas linhas( como identificar a distancia)
+    ->Usar essa distancia 
