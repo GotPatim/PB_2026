@@ -26,7 +26,7 @@ typedef enum {
 
 static const char *TAG = "COMUNICACAO";
 
-/* Último comando válido recebido pela UART (consumido no main.c) */
+/* Último comando válido recebido pela UART (declarado extern em def.h) */
 data_t G_CMD = {0.0f, 0.0f};
 
 /* Estado atual do receptor e quantidade de bytes já recebidos do payload */

@@ -5,8 +5,8 @@
 #include "driver/gpio.h"
 #include "def.h"
 
-#define UART_TX_PIN    GPIO_NUM_17
-#define UART_RX_PIN    GPIO_NUM_21
+#define UART_TX_PIN    GPIO_NUM_4
+#define UART_RX_PIN    GPIO_NUM_5
 #define UART_BAUD_RATE 115200
 
 esp_err_t uart_init(void);
