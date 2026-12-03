@@ -1,5 +1,7 @@
-#ifndef encoder.h
+#ifndef ENCODER_H
+#define ENCODER_H
 
+#include <stdint.h>
 #include <math.h>
 #include "esp_err.h"
 #include "driver/gpio.h"
@@ -8,6 +10,7 @@
 #include "esp_sleep.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
+#include "freertos/semphr.h"
 #include "esp_timer.h"
 
 #include "driver/pulse_cnt.h"
@@ -25,6 +28,13 @@ typedef struct {
     int64_t last_us;   // 0 = ainda não leu
 } enc_state_t;
 
+/* Estado publicado pela commands_task e lido pela uart_task (protegido por G_SCMD_mutex) */
+typedef struct {
+    float   vel_left;
+    float   vel_right;
+    int32_t ticks_left;
+    int32_t ticks_right;
+} sdata_t;
 
 //PCNT limites
 #define PCNT_HIGH_LIMIT 10000
@@ -32,16 +42,21 @@ typedef struct {
 
 #define TICKS_PER_REV 360.0f   // mesmo valor do TICKS_VOLTA no ROS
 
-/* Macro functions */ //redireciona para os pinos com=nforme o motor q esta sendo tratado
-#define ENCODER_INPUT_A(NUM) NUM == (ENC_RIGHT) ? CHA_ENCODER_1R : CHA_ENCODER_1L
-#define ENCODER_INPUT_B(NUM) NUM == (ENC_RIGHT) ? CHA_ENCODER_2R : CHA_ENCODER_2L
+/* Macro functions: redireciona para os pinos conforme o lado do encoder */
+#define ENCODER_INPUT_A(NUM) (((NUM) == ENC_RIGHT) ? CHA_ENCODER_1R : CHA_ENCODER_1L)
+#define ENCODER_INPUT_B(NUM) (((NUM) == ENC_RIGHT) ? CHA_ENCODER_2R : CHA_ENCODER_2L)
 
-extern pcnt_unit_handle_t selected_encoder_L; // A unidade (o contador em si) // extern pq se nn ele define outra vez qnd eu chamar o arquivo ddnv?
-extern pcnt_unit_handle_t selected_encoder_R; // A unidade (o contador em si) // extern pq se nn ele define outra vez qnd eu chamar o arquivo ddnv?
+extern pcnt_unit_handle_t selected_encoder_L;
+extern pcnt_unit_handle_t selected_encoder_R;
+
+// Global Sent command
+// Armazena os valores atuais dos motores e encoders (escrita: commands_task / leitura: uart_task)
+extern sdata_t G_SCMD;
+extern SemaphoreHandle_t G_SCMD_mutex;
 
 float   get_encoder_vel(pcnt_unit_handle_t handler);
 int32_t get_encoder_position(pcnt_unit_handle_t handler);
 
 pcnt_unit_handle_t init_encoder(encoder_side_t side);
 
-#endif
+#endif // ENCODER_H

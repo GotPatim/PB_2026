@@ -1,33 +1,49 @@
 #include <stdio.h>
-#include "motor.h"
-#include "encoder.h"
-#include "comunicacao.h"
+
+#include "esp_log.h"
+#include "nvs_flash.h"
+
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
+
+#include "tasks.h"
+
 
 void app_main(void)
 {
-    init_gpio();
-    init_pwm();
-    uart_init();   // instala o driver da UART2
+    printf("AAAAAAAAAA");
+#if SILENCE_LOG
+    esp_log_level_set("*", ESP_LOG_NONE);
+#endif
 
-    pcnt_unit_handle_t encoder_left = init_encoder(ENC_LEFT);
-    pcnt_unit_handle_t encoder_right = init_encoder(ENC_RIGHT);
-    
-    //motor da esquerda
-    update_motor(LEFT, 400);
-    // motor da direita
-    update_motor(RIGHT, 400);
-    
-    while(1){
-        vTaskDelay(pdMS_TO_TICKS(100)); 
-        int left_tick = get_encoder_position(encoder_left);
-        int right_tick = get_encoder_position(encoder_right);
+    // Inicializacao da NVS
+    esp_err_t err = nvs_flash_init();
 
-        float wl = get_encoder_vel(encoder_left);
-        float wr = get_encoder_vel(encoder_right);
-        uart_send(wl, wr, left_tick, right_tick);
-        
+    if (err == ESP_ERR_NVS_NO_FREE_PAGES ||
+        err == ESP_ERR_NVS_NEW_VERSION_FOUND) {
 
-        printf("Ticks-> L: %d | R: %d\n", left_tick, right_tick);
-        //vTaskDelay(pdMS_TO_TICKS(5000));
+        ESP_ERROR_CHECK(nvs_flash_erase());
+        err = nvs_flash_init();
+    }
+
+    ESP_ERROR_CHECK(err);
+
+    // Inicializa as tasks originais
+    if (init_tasks() != ESP_OK) {
+        ESP_LOGE("MAIN", "Falha ao iniciar as tasks");
+        return;
+    }
+
+    // Inicializa a simulacao dos encoders
+    if (xTaskCreate(
+            simulation_task,
+            "simulation_task",
+            4096,
+            NULL,
+            3,
+            NULL
+        ) != pdPASS) {
+
+        ESP_LOGE("MAIN", "Falha ao iniciar simulation_task");
     }
 }

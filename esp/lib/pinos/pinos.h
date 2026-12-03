@@ -70,7 +70,7 @@
 */
 
 // --------------- Sassi --------------- 
-
+/*
 //Motor A
 #define INPUT_LEFT_1   GPIO_NUM_18
 #define INPUT_LEFT_2   GPIO_NUM_4
@@ -100,10 +100,9 @@
 
 #define STAND_BY GPIO_NUM_19
 
-
+*/
 // --------------- Leitão --------------- 
 
-/*
 //Motor A
 #define INPUT_LEFT_1   GPIO_NUM_19
 #define INPUT_LEFT_2   GPIO_NUM_18
@@ -131,5 +130,4 @@
 #define CHA_ENCODER_2R 14
 
 
-#define STAND_BY GPIO_NUM_33
-*/
+#define STAND_BY GPIO_NUM_27

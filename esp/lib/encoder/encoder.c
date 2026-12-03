@@ -1,12 +1,16 @@
 #include "encoder.h"
 
-pcnt_unit_handle_t selected_encoder_L;
-pcnt_unit_handle_t selected_encoder_R;
+pcnt_unit_handle_t selected_encoder_L = NULL;
+pcnt_unit_handle_t selected_encoder_R = NULL;
 
 static const char *TAG = "ENCODER";
 static enc_state_t s_state_L, s_state_R;
 
-pcnt_unit_handle_t init_encoder(encoder_side_t side){ 
+sdata_t G_SCMD = {0.0f, 0.0f, 0, 0};
+SemaphoreHandle_t G_SCMD_mutex = NULL;
+
+
+pcnt_unit_handle_t init_encoder(encoder_side_t side){
     pcnt_unit_handle_t side_handler = NULL;
 
     pcnt_channel_handle_t pcnt_chan_a = NULL;
@@ -23,49 +27,51 @@ pcnt_unit_handle_t init_encoder(encoder_side_t side){
     pcnt_glitch_filter_config_t filter_config = {
         .max_glitch_ns = 1000,
     };
-    ESP_ERROR_CHECK(pcnt_unit_set_glitch_filter(side_handler, &filter_config));//Configuração filtro
+    ESP_ERROR_CHECK(pcnt_unit_set_glitch_filter(side_handler, &filter_config));
 
-    //Definição da configuração do canal a do encoder
+    //Canal A do encoder
     pcnt_chan_config_t chan_a_config = {
-        .edge_gpio_num = ENCODER_INPUT_A(side), //Pino do canal a do encoder esquerdo
-        .level_gpio_num = ENCODER_INPUT_B(side), //Pino do canal b do encoder esquerdo
+        .edge_gpio_num = ENCODER_INPUT_A(side),
+        .level_gpio_num = ENCODER_INPUT_B(side),
     };
-
-    //Configuração do canal
     ESP_ERROR_CHECK(pcnt_new_channel(side_handler, &chan_a_config, &pcnt_chan_a));
 
-    
-    //Definição da configuração do canal b do encoder
+    //Canal B do encoder
     pcnt_chan_config_t chan_b_config = {
         .edge_gpio_num = ENCODER_INPUT_B(side),
         .level_gpio_num = ENCODER_INPUT_A(side),
     };
     ESP_ERROR_CHECK(pcnt_new_channel(side_handler, &chan_b_config, &pcnt_chan_b));
-    
-    //Configuração do canal
 
     //configura as açoes do encoder
     ESP_ERROR_CHECK(pcnt_channel_set_edge_action(pcnt_chan_a, PCNT_CHANNEL_EDGE_ACTION_DECREASE, PCNT_CHANNEL_EDGE_ACTION_INCREASE));
     ESP_ERROR_CHECK(pcnt_channel_set_level_action(pcnt_chan_a, PCNT_CHANNEL_LEVEL_ACTION_KEEP, PCNT_CHANNEL_LEVEL_ACTION_INVERSE));
-    
+
     ESP_ERROR_CHECK(pcnt_channel_set_edge_action(pcnt_chan_b, PCNT_CHANNEL_EDGE_ACTION_INCREASE, PCNT_CHANNEL_EDGE_ACTION_DECREASE));
     ESP_ERROR_CHECK(pcnt_channel_set_level_action(pcnt_chan_b, PCNT_CHANNEL_LEVEL_ACTION_KEEP, PCNT_CHANNEL_LEVEL_ACTION_INVERSE));
-    
 
     //Inicia o hardware PCNT
-    ESP_ERROR_CHECK(pcnt_unit_enable(side_handler)); 
-    ESP_ERROR_CHECK(pcnt_unit_clear_count(side_handler)); 
+    ESP_ERROR_CHECK(pcnt_unit_enable(side_handler));
+    ESP_ERROR_CHECK(pcnt_unit_clear_count(side_handler));
     ESP_ERROR_CHECK(pcnt_unit_start(side_handler));
 
+    // Guarda o handle para o state_of() separar o estado esquerdo do direito
+    if (side == ENC_LEFT) {
+        selected_encoder_L = side_handler;
+    } else {
+        selected_encoder_R = side_handler;
+    }
+
+    ESP_LOGI(TAG, "Encoder %s inicializado", side == ENC_LEFT ? "esquerdo" : "direito");
     return side_handler;
 }
 
-// escolhe o estado conforme o handle (selected_encoder_L/R precisam receber o retorno de init_encoder)
+// escolhe o estado conforme o handle
 static enc_state_t *state_of(pcnt_unit_handle_t h) {
     return (h == selected_encoder_L) ? &s_state_L : &s_state_R;
 }
 
-/* Retorna a velocidade em rad/s. Chame UMA vez por ciclo por encoder. */
+/* Retorna a velocidade em rad/s. Chame UMA vez por ciclo por encoder (so a commands_task). */
 float get_encoder_vel(pcnt_unit_handle_t handler) {
     enc_state_t *s = state_of(handler);
     int delta = 0;
