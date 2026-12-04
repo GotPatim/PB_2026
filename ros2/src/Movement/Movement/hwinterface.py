@@ -84,7 +84,7 @@ class HWInterface(Node):
 
         for payload in self.parser.feed(data):
             tl, tr, self.vel_left, self.vel_right = struct.unpack(ENC_FMT, payload)
-
+            self.get_logger().info(f"RX ticks L={tl} R={tr} | w     L={self.vel_left:.2f} R={self.vel_right:.2f}", throttle_duration_sec=0.5)
             if self.first_sample:  # evita salto no primeiro pacote
                 self.first_sample = False
             else:

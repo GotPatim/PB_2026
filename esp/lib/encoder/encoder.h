@@ -40,7 +40,7 @@ typedef struct {
 #define PCNT_HIGH_LIMIT 10000
 #define PCNT_LOW_LIMIT  -10000
 
-#define TICKS_PER_REV 360.0f   // mesmo valor do TICKS_VOLTA no ROS
+#define TICKS_PER_REV 1331.0f   // mesmo valor do TICKS_VOLTA no ROS
 
 /* Macro functions: redireciona para os pinos conforme o lado do encoder */
 #define ENCODER_INPUT_A(NUM) (((NUM) == ENC_RIGHT) ? CHA_ENCODER_1R : CHA_ENCODER_1L)

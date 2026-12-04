@@ -6,6 +6,7 @@ from rclpy.node import Node
 from nav_msgs.msg import Odometry
 from geometry_msgs.msg import Twist
 from Movement.robot_constants import *
+from Movement.open_cv import semaforo
 import time
 
 
@@ -248,6 +249,7 @@ class Walk(Node): #Basicamente me retorna só as velocidades que cada roda dever
         self.starting_walk = True
 
 def main(args=None):
+    semaforo()
     rclpy.init(args=args)
     rclpy.spin(Walk())
     rclpy.shutdown()
