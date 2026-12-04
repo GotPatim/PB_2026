@@ -107,14 +107,13 @@ void commands_task(void *pvParameters){
         int32_t ticks_r = get_encoder_position(encoder_right);
 
         // 2) Publica para a uart_task
-        /*
         if (xSemaphoreTake(G_SCMD_mutex, pdMS_TO_TICKS(2)) == pdTRUE) {
             G_SCMD.vel_left    = vel_l;
             G_SCMD.vel_right   = vel_r;
             G_SCMD.ticks_left  = ticks_l;
             G_SCMD.ticks_right = ticks_r;
             xSemaphoreGive(G_SCMD_mutex);
-        }*/
+        }
 
         // 3) Alvo de velocidade vindo da Raspberry (0/0 se ficou sem comando > 500 ms)
         float target_left = 0.0f, target_right = 0.0f;

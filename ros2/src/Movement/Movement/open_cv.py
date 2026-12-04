@@ -41,24 +41,22 @@ def le_cor(cap, color_lower, color_upper):
 
 
 def semaforo():
-    cap = cv2.VideoCapture(0)
-    if not cap.isOpened():
-        print("Erro: nao foi possivel abrir a camera.", flush=True)
-        return
-
+    cap = cv2.VideoCapture(0)  
+    # Faixa aproximada para verde no OpenCV (H: 0-179, S: 0-255, V: 0-255)
     green_lower = np.array([40, 80, 70])
-    green_upper = np.array([80, 255, 255])
-
-    print("Aguardando verde... Pressione Ctrl+C para cancelar.", flush=True)
-    try:
-        while True:
-        if le_cor(cap, green_lower, green_upper):
+    green_upper = np.array([80, 255, 255])  
+    while True:
+        if(le_cor(cap, green_lower, green_upper)):
             print("Anda Anda brrrrrr", flush=True)
             break
+
         else:
             print("Ta com nada", flush=True)
-    except KeyboardInterrupt:
-        print("\nCancelado pelo usuario (Ctrl+C).", flush=True)
-    finally:
-        cap.release()
-        cv2.destroyAllWindows()
+            
+
+
+    # Libera a câmera e fecha a janela
+    cap.release()
+    cv2.destroyAllWindows()
+
+semaforo()
