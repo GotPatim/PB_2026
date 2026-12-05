@@ -103,6 +103,7 @@
 */
 // --------------- Leitão --------------- 
 
+/*
 //Motor A
 #define INPUT_LEFT_1   GPIO_NUM_19
 #define INPUT_LEFT_2   GPIO_NUM_18
@@ -131,3 +132,36 @@
 
 
 #define STAND_BY GPIO_NUM_27
+
+*/
+// --------------- Bruno --------------- 
+
+
+//Motor A
+#define INPUT_LEFT_1   GPIO_NUM_18
+#define INPUT_LEFT_2   GPIO_NUM_17
+
+#define LEDC_OUTPUT_LEFT   GPIO_NUM_16 // define o pino q controla vel do motor
+
+//Motor B
+#define INPUT_RIGHT_1   GPIO_NUM_19
+#define INPUT_RIGHT_2   GPIO_NUM_21
+
+#define LEDC_OUTPUT_RIGHT   GPIO_NUM_22 // define o pino q controla vel do motor
+
+// Canais PWM para cada motor
+// é basicamente por onde o relogio manda informação pro (pino PMW do) motor
+#define LEDC_CHANNEL_LEFT   LEDC_CHANNEL_0
+#define LEDC_CHANNEL_RIGHT  LEDC_CHANNEL_1
+
+//Pinos Encoder
+//Portas encoders motor A
+#define CHA_ENCODER_1L 25
+#define CHA_ENCODER_2L 26
+
+//Portas encoders motor B
+#define CHA_ENCODER_1R 34
+#define CHA_ENCODER_2R 35
+
+
+#define STAND_BY GPIO_NUM_33

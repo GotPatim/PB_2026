@@ -31,7 +31,7 @@
     static const char *TAG = "COMUNICACAO";
 
     /* Último comando válido recebido pela UART */
-    rdata_t G_RCMD = {0.0f, 0.0f};
+    rdata_t G_RCMD = {400.0f, 400.0f};
     SemaphoreHandle_t G_RCMD_mutex = NULL;   // criado em init_tasks()
     static int64_t s_last_rx_us = 0;         // instante do ultimo frame valido (0 = nunca)
 
