@@ -20,6 +20,8 @@ void app_main(void)
     err = nvs_flash_init();
 }
 
+gtkterm
+
 ESP_ERROR_CHECK(err);
 
 */

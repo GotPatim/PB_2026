@@ -8,8 +8,8 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/semphr.h"
 
-#define UART_TX_PIN    GPIO_NUM_1
-#define UART_RX_PIN    GPIO_NUM_0
+#define UART_TX_PIN GPIO_NUM_1
+#define UART_RX_PIN GPIO_NUM_3
 #define UART_BAUD_RATE 115200
 
 /* Se nao chegar frame valido por mais que isso, o alvo de velocidade volta a zero */

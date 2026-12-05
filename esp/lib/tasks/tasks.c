@@ -76,7 +76,6 @@ void uart_task(void *pvParameters){
             snap = G_SCMD;
             xSemaphoreGive(G_SCMD_mutex);
         }
-
         uart_send(snap.vel_left, snap.vel_right, snap.ticks_left, snap.ticks_right);
 
         vTaskDelayUntil(&last_wake, pdMS_TO_TICKS(UART_DELAY));
