@@ -116,10 +116,7 @@ void commands_task(void *pvParameters){
 
         // 3) Alvo de velocidade vindo da Raspberry (0/0 se ficou sem comando > 500 ms)
         float target_left = 0.0f, target_right = 0.0f;
-        // rcmd_get(&target_left, &target_right);
-        target_left  = 9.0f;   // rad/s
-        target_right = 9.0f;
-        // rcmd_get(&target_left, &target_right);
+        rcmd_get(&target_left, &target_right);
 
         // 4) PID com a velocidade medida acima (o PID nao le mais o encoder).
         //    Alvo 0 (parado ou Raspberry sem mandar): para o motor e zera o PID.
@@ -134,8 +131,7 @@ void commands_task(void *pvParameters){
             // em commands_task, no lugar do bloco do PID direito
             pid_calculate(pid_right, RIGHT, target_right, vel_r);
         }
-        ESP_LOGI("DBG", "L: alvo=%.2f vel=%.2f | R: alvo=%.2f vel=%.2f", target_left, vel_l, target_right, vel_r);
-        vTaskDelay(100);
+        # ESP_LOGI("DBG", "L: alvo=%.2f vel=%.2f | R: alvo=%.2f vel=%.2f", target_left, vel_l, target_right, vel_r);
     }
 }
 

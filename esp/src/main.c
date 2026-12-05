@@ -5,9 +5,9 @@
 void app_main(void)
 {
     printf("AAAAAAAAAA");
-    //#if SILENCE_LOG
-    //    esp_log_level_set("*", ESP_LOG_NONE);
-    //#endif
+    #if SILENCE_LOG
+        esp_log_level_set("*", ESP_LOG_NONE);
+    #endif
 
     /*
     // Inicializacao da NVS
@@ -20,7 +20,7 @@ void app_main(void)
     err = nvs_flash_init();
 }
 
-gtkterm
+
 
 ESP_ERROR_CHECK(err);
 

@@ -1,5 +1,7 @@
 #include "pid.h"
 
+int g_duty[2] = {0, 0};   // índice = motor_side_t (LEFT/RIGHT), confira os valores do enum
+
 pid_ctrl_block_handle_t init_pid(motor_side_t motor){
     pid_ctrl_config_t pid_ctrl_config = {
         .init_param = {
@@ -34,6 +36,7 @@ esp_err_t pid_calculate(pid_ctrl_block_handle_t pid, motor_side_t motor,
         return err;
     }
 
+    g_duty[motor] = (int)output;
     return update_motor(motor, (int)output);
 }
 

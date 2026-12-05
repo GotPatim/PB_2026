@@ -47,11 +47,11 @@ def semaforo():
     green_upper = np.array([80, 255, 255])  
     while True:
         if(le_cor(cap, green_lower, green_upper)):
-            print("Anda Anda brrrrrr", flush=True)
+            # print("Anda Anda brrrrrr", flush=True)
             break
 
-        else:
-            print("Ta com nada", flush=True)
+        #else:
+        #    print("Ta com nada", flush=True)
             
 
 

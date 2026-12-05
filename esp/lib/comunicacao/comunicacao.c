@@ -20,6 +20,8 @@
     #define FRAME_EOF     0xBB         // Byte final (End of Frame)
     #define PAYLOAD_SIZE  sizeof(rdata_t)
 
+    static float last_l = 0.0f, last_r = 0.0f;
+
     /* Estados da máquina de estados para montar o pacote byte a byte */
     typedef enum {
         STATE_WAIT_SOF,   // Aguarda 0xAA; ignora bytes soltos até achar o início
@@ -92,13 +94,14 @@
             case STATE_WAIT_EOF:
                 // Só atualiza G_RCMD se o pacote terminar exatamente com 0xBB
                 if (byte == FRAME_EOF) {
+                    rdata_t cmd;
+                    memcpy(&cmd, &s_rx_payload.data, PAYLOAD_SIZE);
                     if (xSemaphoreTake(G_RCMD_mutex, portMAX_DELAY) == pdTRUE) {
-                        memcpy(&G_RCMD, &s_rx_payload.data, PAYLOAD_SIZE);
-                            ESP_LOGE(TAG, "Dados: vel_L=%.2f, vel_R=%.2f", G_RCMD.left_data, G_RCMD.right_data);
-
+                        G_RCMD = cmd;
                         s_last_rx_us = esp_timer_get_time();
                         xSemaphoreGive(G_RCMD_mutex);
                     }
+                    ESP_LOGD(TAG, "Dados: vel_L=%.2f, vel_R=%.2f", cmd.left_data, cmd.right_data);
                 } else {
                     ESP_LOGW(TAG, "EOF invalido: rx=0x%02X", byte);
                 }
@@ -189,6 +192,8 @@
                 fresh = true;
             }
             xSemaphoreGive(G_RCMD_mutex);
+        } else{
+                l = last_l; r = last_r;   // mantém o último valor
         }
 
         *left = l;

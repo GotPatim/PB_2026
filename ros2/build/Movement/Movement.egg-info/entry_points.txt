@@ -1,4 +1,3 @@
 [console_scripts]
-esp = Movement.esp:main
 hwinterface = Movement.hwinterface:main
 walk = Movement.walk:main

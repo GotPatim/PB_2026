@@ -14,7 +14,7 @@
 #define KI_L 20.0f
 #define KD_L 0.0f
 
-#define KP_R 150.0f
+#define KP_R 100.0f
 #define KI_R 20.0f
 #define KD_R 0.0f
 
@@ -32,6 +32,8 @@
 #define GET_KD(MOTOR)         (((MOTOR) == RIGHT) ? KD_R : KD_L)
 #define GET_MAX_OUTPUT(MOTOR) (((MOTOR) == RIGHT) ? MAX_OUTPUT_R : MAX_OUTPUT_L)
 #define GET_MIN_OUTPUT(MOTOR) (((MOTOR) == RIGHT) ? MIN_OUTPUT_R : MIN_OUTPUT_L)
+
+extern int g_duty[2];
 
 pid_ctrl_block_handle_t init_pid(motor_side_t motor);
 
