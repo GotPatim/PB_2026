@@ -10,11 +10,11 @@
 
 // Ganhos (sintonizar: comece com tudo 0 e va subindo um de cada vez).
 // Dependem do periodo do loop (PID_PERIOD_MS em tasks.h = 10 ms): se mudar, re-sintonize.
-#define KP_L 10.0f
+#define KP_L 150.0f
 #define KI_L 20.0f
 #define KD_L 0.0f
 
-#define KP_R 10.0f
+#define KP_R 150.0f
 #define KI_R 20.0f
 #define KD_R 0.0f
 
