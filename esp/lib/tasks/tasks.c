@@ -131,7 +131,7 @@ void commands_task(void *pvParameters){
             // em commands_task, no lugar do bloco do PID direito
             pid_calculate(pid_right, RIGHT, target_right, vel_r);
         }
-        # ESP_LOGI("DBG", "L: alvo=%.2f vel=%.2f | R: alvo=%.2f vel=%.2f", target_left, vel_l, target_right, vel_r);
+        // ESP_LOGI("DBG", "L: alvo=%.2f vel=%.2f | R: alvo=%.2f vel=%.2f", target_left, vel_l, target_right, vel_r);
     }
 }
 

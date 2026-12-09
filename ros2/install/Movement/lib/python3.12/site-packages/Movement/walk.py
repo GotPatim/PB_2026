@@ -54,7 +54,7 @@ class Walk(Node): #Basicamente me retorna só as velocidades que cada roda dever
 
         #Turn
         self.yaw_vel = 0.8
-        self.curve_radius = 0.0
+        self.curve_radius = 0.75
         self.turn_approx = 89.0      # graus, para antes de passar
         self.pause_until = None
         
@@ -249,7 +249,7 @@ class Walk(Node): #Basicamente me retorna só as velocidades que cada roda dever
         self.starting_walk = True
 
 def main(args=None):
-    semaforo()
+    # semaforo()
     rclpy.init(args=args)
     rclpy.spin(Walk())
     rclpy.shutdown()

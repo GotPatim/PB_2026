@@ -138,8 +138,8 @@
 
 
 //Motor A
-#define INPUT_LEFT_1   GPIO_NUM_18
-#define INPUT_LEFT_2   GPIO_NUM_17
+#define INPUT_LEFT_1   GPIO_NUM_17
+#define INPUT_LEFT_2  GPIO_NUM_18
 
 #define LEDC_OUTPUT_LEFT   GPIO_NUM_16 // define o pino q controla vel do motor
 
@@ -156,8 +156,8 @@
 
 //Pinos Encoder
 //Portas encoders motor A
-#define CHA_ENCODER_1L 25
-#define CHA_ENCODER_2L 26
+#define CHA_ENCODER_1L 26
+#define CHA_ENCODER_2L 25
 
 //Portas encoders motor B
 #define CHA_ENCODER_1R 34

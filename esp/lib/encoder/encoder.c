@@ -82,7 +82,7 @@ float get_encoder_vel(pcnt_unit_handle_t handler) {
     s->ticks += delta;
 
     float vel = 0.0f;
-    if (s->last_us != 0) {                // ignora o primeiro dt (inválido)
+    if (s->last_us != 0) {                // ignora o primeiro dt
         float dt = (now - s->last_us) / 1e6f;
         if (dt > 0.0f) {
             vel = ((float)delta / TICKS_PER_REV) * 2.0f * (float)M_PI / dt;

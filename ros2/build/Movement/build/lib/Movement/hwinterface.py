@@ -21,7 +21,7 @@ class HWInterface(Node):
 
     def __init__(self):
         super().__init__('HWInterface')
-        self.declare_parameter('port', '/tmp/ttyACM0')
+        self.declare_parameter('port', '/tmp/ttyACM1')
         self.declare_parameter('baud', 115200)
 
         self.connection = None
@@ -96,14 +96,14 @@ class HWInterface(Node):
         self.receiveData()
 
         self.current_angular_speed_z = (WHEEL_RADIUS_RIGHT * self.vel_right
-                                        - WHEEL_RADIUS_LEFT * self.vel_left) / WHEEL_SEPARATION
+                                        - WHEEL_RADIUS_LEFT * self.vel_left) / WHEEL_SEPARATION # rad/s
         self.current_linear_speed_x = (WHEEL_RADIUS_RIGHT * self.vel_right
                                        + WHEEL_RADIUS_LEFT * self.vel_left) / 2
 
         circ_left = 2 * math.pi * WHEEL_RADIUS_LEFT
         circ_right = 2 * math.pi * WHEEL_RADIUS_RIGHT
 
-        pos_left = (self.ticks_left / TICKS_VOLTA) * circ_left
+        pos_left = (self.ticks_left / TICKS_VOLTA) * circ_left # metro
         pos_right = (self.ticks_right / TICKS_VOLTA) * circ_right
         pos = (pos_left + pos_right) / 2
         dyaw = (pos_right - pos_left) / WHEEL_SEPARATION
