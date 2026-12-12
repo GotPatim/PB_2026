@@ -52,11 +52,11 @@ class Walk(Node): #Basicamente me retorna só as velocidades que cada roda dever
         self.start_x = 0
         self.start_y = 0
 
-        #Turn
-        self.yaw_vel = 0.8
-        self.curve_radius = 0.0
-        self.turn_approx = 89.0      # graus, para antes de passar
-        self.pause_until = None
+        #Turn (arco em movimento, sem parar)
+        # Regras pro raio: precisa ser > WHEEL_SEPARATION/2 (senão a roda de dentro dá ré)
+        # e 2*raio precisa ser menor que a menor reta do percurso.
+        self.curve_radius = 0.4      # m
+        self.turn_tolerance = 0.05   # rad, a reta (PID) assume daqui pra frente
         
         #   Target Position 
         self.target_x = 0 
@@ -81,7 +81,7 @@ class Walk(Node): #Basicamente me retorna só as velocidades que cada roda dever
         self.kd = 0.1
         self.integral_error = 0.0
         self.max_integral = 0.5
-        self.last_error = 0.0
+        self.last_error = None   # None = ainda sem erro anterior (evita "chute" do termo D)
 
     def odomCallback(self, msg): # só atribui os valores as variaveis certas
         self.current_x = msg.pose.pose.position.x
@@ -104,12 +104,6 @@ class Walk(Node): #Basicamente me retorna só as velocidades que cada roda dever
 
 
     def movementLoop(self): # ------- OK
-        now = self.get_clock().now().nanoseconds / 1e9
-        if self.pause_until is not None:
-            if now < self.pause_until:
-                return
-            self.pause_until = None
-        
         if self.first_run:
             return
 
@@ -121,12 +115,10 @@ class Walk(Node): #Basicamente me retorna só as velocidades que cada roda dever
                 self.start_x = self.current_x
                 self.start_y = self.current_y
 
-            if self.instructions_step == 0:
-                discount = self.curve_radius 
-            else:
-                discount = 2 * self.curve_radius
             self.segment_len = value
-            self.moveStraight(value - discount)
+            # A distância é medida a partir do CANTO ideal (ref). A reta termina onde começa
+            # o arco de saída, a 'curve_radius' do próximo canto.
+            self.moveStraight(value - self.curve_radius)
         
         elif(instruction == "TURN"):
             self.turn_90(value)
@@ -138,53 +130,28 @@ class Walk(Node): #Basicamente me retorna só as velocidades que cada roda dever
 
 
 
-    def xmoveStraight(self, target_distance): # ------- OK # Principalmente acha a velocidade angular que o robo deve ter pra se manter reto
-        remaining = target_distance - self.dist_projected
-
-        # Rampa: 1.0 longe
-            
-        ACCEL_DIST = 0.5     # metros para chegar na velocidade cheia
-        DECEL_DIST = 1.0     # metros antes do alvo para começar a frear
-        START_FACTOR = 0.2   # velocidade inicial (20%)
-        MIN_FACTOR = 0.15    # piso na chegada
-
-        # Rampa de subida: 0.2 -> 1.0 ao longo dos primeiros 0.5 m
-        up = START_FACTOR + (1.0 - START_FACTOR) * (self.dist_projected / ACCEL_DIST)
-
-        # Rampa de descida: 1.0 -> piso nos últimos 1.5 m
-        down = remaining / DECEL_DIST
-
-        fator = max(MIN_FACTOR, min(1.0, up, down))
-
-        fator = 1
-        
+    def moveStraight(self, target_distance): # ------- OK # Principalmente acha a velocidade angular que o robo deve ter pra se manter reto
         cmd = Twist()
-        cmd.linear.x = ROBOT_CENTER_SPEED * fator
-    
-        current_time = self.get_clock().now().nanoseconds / 1e9
+        cmd.linear.x = ROBOT_CENTER_SPEED   # velocidade constante: a mesma da reta e do arco
 
-        if self.last_time is None:
-            self.last_time = current_time
-            return  
-        
-        dt = (current_time - self.last_time)
-        
+        current_time = self.get_clock().now().nanoseconds / 1e9
+        # primeiro tick depois de uma curva: usa o período do timer, sem deixar de publicar
+        dt = (current_time - self.last_time) if self.last_time is not None else 0.02
+        self.last_time = current_time
+
         dx = self.current_x - self.ref_x
         dy = self.current_y - self.ref_y
-
 
         self.dist_projected = dx * math.cos(self.target_yaw) + dy * math.sin(self.target_yaw) #---> Vem da algebra Linear, dessa forma não considera a parte que o robo andou sem ser para o objetivo 
 
         self.get_logger().info(f"dx={dx:.3f} x={self.current_x:.3f} y={self.current_y:.2f}  dist={self.dist_projected:.2f}", throttle_duration_sec=0.1)
         if self.dist_projected >= target_distance:
-            self.dist_projected = 0
             self.starting_turn = True
+            # move o canto ideal pro próximo canto (usa o target_yaw ANTES da curva)
             self.ref_x += self.segment_len * math.cos(self.target_yaw)
             self.ref_y += self.segment_len * math.sin(self.target_yaw)
-            self.finishSegment(0.5)
+            self.nextInstruction()
             return
-
-        self.last_time = current_time
 
         # erro lateral em relação à linha ideal (positivo = à esquerda)
         lat = (-(self.current_x - self.ref_x) * math.sin(self.target_yaw)
@@ -210,8 +177,11 @@ class Walk(Node): #Basicamente me retorna só as velocidades que cada roda dever
         self.integral_error = max(min(self.integral_error, self.max_integral), -self.max_integral)
         I = self.ki * self.integral_error
 
-        # D
-        derivative = (error - self.last_error) / dt if dt > 0 else 0.0
+        # D (pula no primeiro tick, quando ainda não existe erro anterior)
+        if self.last_error is not None and dt > 0:
+            derivative = (error - self.last_error) / dt
+        else:
+            derivative = 0.0
         D = self.kd * derivative
 
         self.last_error = error
@@ -225,14 +195,15 @@ class Walk(Node): #Basicamente me retorna só as velocidades que cada roda dever
             self.starting_turn = False
 
         error = self.normalize_angle(self.current_yaw - self.target_yaw)
-        if abs(error) < 0.03:
-            self.finishSegment(0.0)
+        if abs(error) < self.turn_tolerance:
+            self.nextInstruction()      # sem parar: a próxima reta já publica o cmd
             return
 
-        omega = direction * self.yaw_vel
+        # Arco de raio R andando na velocidade da reta:  omega = v / R
+        v = ROBOT_CENTER_SPEED
         cmd = Twist()
-        cmd.linear.x = abs(omega * self.curve_radius) 
-        cmd.angular.z = omega
+        cmd.linear.x = v
+        cmd.angular.z = direction * v / self.curve_radius
         self.cmd_pub.publish(cmd)
 
 
@@ -241,11 +212,10 @@ class Walk(Node): #Basicamente me retorna só as velocidades que cada roda dever
         while angle < -math.pi: angle += 2.0 * math.pi
         return angle
 
-    def finishSegment(self, pause):
-        self.cmd_pub.publish(Twist())   # zera a velocidade
-        self.pause_until = self.get_clock().now().nanoseconds / 1e9 + pause
+    def nextInstruction(self):
+        # Só avança a instrução e reseta o PID. NÃO publica Twist() nem pausa.
         self.instructions_step += 1
-        self.last_error = 0.0
+        self.last_error = None
         self.integral_error = 0.0
         self.last_time = None           # evita dt gigante na próxima reta
         self.starting_walk = True
@@ -255,4 +225,3 @@ def main(args=None):
     rclpy.init(args=args)
     rclpy.spin(Walk())
     rclpy.shutdown()
-
