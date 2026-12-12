@@ -101,9 +101,9 @@ void commands_task(void *pvParameters){
 
         // 1) Leitura unica dos encoders (zera o contador PCNT)
         float vel_l = get_encoder_vel(encoder_left);
-        float vel_r = -get_encoder_vel(encoder_right);
+        float vel_r = get_encoder_vel(encoder_right);
         int32_t ticks_l = get_encoder_position(encoder_left);
-        int32_t ticks_r = -get_encoder_position(encoder_right);
+        int32_t ticks_r = get_encoder_position(encoder_right);
 
         // 2) Publica para a uart_task
         if (xSemaphoreTake(G_SCMD_mutex, pdMS_TO_TICKS(2)) == pdTRUE) {
