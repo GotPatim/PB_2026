@@ -155,7 +155,7 @@ class Walk(Node): #Basicamente me retorna só as velocidades que cada roda dever
         down = remaining / DECEL_DIST
 
         fator = max(MIN_FACTOR, min(1.0, up, down))
-
+        fator = 1
         cmd = Twist()
         cmd.linear.x = ROBOT_CENTER_SPEED * fator
     
@@ -192,7 +192,7 @@ class Walk(Node): #Basicamente me retorna só as velocidades que cada roda dever
 
         cmd.angular.z = self.angularPID(self.target_yaw - correction, dt)
         self.cmd_pub.publish(cmd)
-        self.get_logger().info(f"lat={lat:.3f} dist={self.dist_projected:.2f}")
+        # self.get_logger().info(f"lat={lat:.3f} dist={self.dist_projected:.2f}")
 
     def angularPID(self, target_angle, dt):
         #PID

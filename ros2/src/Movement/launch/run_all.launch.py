@@ -18,7 +18,7 @@ def generate_launch_description():
         Node(
             package='Movement',
             executable='hwinterface',
-            parameters=[{'port': '/dev/ttyACM1', 'baud': 115200}],
+            parameters=[{'port': '/dev/ttyACM0', 'baud': 115200}],
             name='hwinterface',
             output='screen'
         ),
