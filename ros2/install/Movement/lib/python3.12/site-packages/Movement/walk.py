@@ -23,13 +23,13 @@ class Walk(Node): #Basicamente me retorna só as velocidades que cada roda dever
         #Variaveis pra simplificar as intruções
         LEFT = 1
         RIGHT = -1 
-        self.instructions = [("FOWARD", 13.0), 
+        self.instructions = [("FOWARD", 3.0), 
                              ("TURN", LEFT), 
-                             ("FOWARD", 9.0), 
+                             ("FOWARD", 2.0), 
                              ("TURN", LEFT), 
-                             ("FOWARD", 13.0), 
+                             ("FOWARD", 3.0), 
                              ("TURN", LEFT), 
-                             ("FOWARD", 9.0), 
+                             ("FOWARD", 2.0), 
                              ("TURN", LEFT),
                              ("STOP", None)] # Percurso q o robo precisa seguir
         self.instructions_step = 0
@@ -54,7 +54,7 @@ class Walk(Node): #Basicamente me retorna só as velocidades que cada roda dever
 
         #Turn
         self.yaw_vel = 0.8
-        self.curve_radius = 0.75
+        self.curve_radius = 0.0
         self.turn_approx = 89.0      # graus, para antes de passar
         self.pause_until = None
         
@@ -138,7 +138,7 @@ class Walk(Node): #Basicamente me retorna só as velocidades que cada roda dever
 
 
 
-    def moveStraight(self, target_distance): # ------- OK # Principalmente acha a velocidade angular que o robo deve ter pra se manter reto
+    def xmoveStraight(self, target_distance): # ------- OK # Principalmente acha a velocidade angular que o robo deve ter pra se manter reto
         remaining = target_distance - self.dist_projected
 
         # Rampa: 1.0 longe
@@ -155,7 +155,9 @@ class Walk(Node): #Basicamente me retorna só as velocidades que cada roda dever
         down = remaining / DECEL_DIST
 
         fator = max(MIN_FACTOR, min(1.0, up, down))
+
         fator = 1
+        
         cmd = Twist()
         cmd.linear.x = ROBOT_CENTER_SPEED * fator
     
@@ -224,7 +226,7 @@ class Walk(Node): #Basicamente me retorna só as velocidades que cada roda dever
 
         error = self.normalize_angle(self.current_yaw - self.target_yaw)
         if abs(error) < 0.03:
-            self.finishSegment(1.0)
+            self.finishSegment(0.0)
             return
 
         omega = direction * self.yaw_vel

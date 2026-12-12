@@ -21,7 +21,7 @@ class HWInterface(Node):
 
     def __init__(self):
         super().__init__('HWInterface')
-        self.declare_parameter('port', '/tmp/ttyACM0')
+        self.declare_parameter('port', '/tmp/ttyHW')
         self.declare_parameter('baud', 115200)
 
         self.connection = None
