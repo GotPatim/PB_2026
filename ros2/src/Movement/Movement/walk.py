@@ -13,14 +13,10 @@ from Movement.robot_constants import MAX_TURN_SPEED, ROBOT_CENTER_SPEED, WHEEL_S
 class Walk(Node):
     ODOM_TIMEOUT = 0.5
     PROGRESS_TIMEOUT = 4.0
+    CORNER_PAUSE = 0.35
+    TURN_SETTLE_TIME = 0.25
     DISTANCE_TOLERANCE = 0.01
     YAW_TOLERANCE = math.radians(2.0)
-    CONTROL_PERIOD = 0.02
-    LINEAR_ACCELERATION = 0.55
-    LINEAR_BRAKING = 0.35
-    ANGULAR_ACCELERATION = 2.4
-    MIN_LINEAR_APPROACH = 0.07
-    MIN_TURN_APPROACH = 0.22
 
     def __init__(self):
         super().__init__('Walk')
@@ -40,16 +36,15 @@ class Walk(Node):
 
         self.cmd_pub = self.create_publisher(Twist, '/cmd_vel', 10)
         self.odom_sub = self.create_subscription(Odometry, '/odom', self.on_odom, 10)
-        self.timer = self.create_timer(self.CONTROL_PERIOD, self.control_loop)
+        self.timer = self.create_timer(0.02, self.control_loop)
 
         self.pose = None
         self.last_odom = None
         self.side = 1
         self.turning = False
         self.stopped = False
-        self.last_tick = None
-        self.linear_command = 0.0
-        self.turn_command = 0.0
+        self.pause_until = 0.0
+        self.aligned_since = None
 
         self.reference_x = 0.0
         self.reference_y = 0.0
@@ -78,9 +73,7 @@ class Walk(Node):
             self.reference_x = position.x
             self.reference_y = position.y
             self.target_yaw = yaw
-            self.get_logger().info(
-                f'Quadrado fluido ativo. Lado 1/4, {self.side_length:.2f} m por lado.'
-            )
+            self.get_logger().info(f'Lado 1/4. Lado do quadrado: {self.side_length:.2f} m.')
 
         self.pose = (position.x, position.y, yaw)
         self.last_odom = monotonic()
@@ -91,17 +84,16 @@ class Walk(Node):
             return
 
         now = monotonic()
-        dt = self.CONTROL_PERIOD if self.last_tick is None else now - self.last_tick
-        dt = max(0.0, min(dt, 0.1))
-        self.last_tick = now
         if now - self.last_odom > self.ODOM_TIMEOUT:
             self.stop_with_error('Odometria ausente. Reinicie o walk após recuperar /odom.')
+        elif now < self.pause_until:
+            self.cmd_pub.publish(Twist())
         elif self.turning:
-            self.turn_in_place(now, dt)
+            self.turn_in_place(now)
         else:
-            self.drive_straight(now, dt)
+            self.drive_straight(now)
 
-    def drive_straight(self, now, dt):
+    def drive_straight(self, now):
         x, y, yaw = self.pose
         dx = x - self.reference_x
         dy = y - self.reference_y
@@ -116,22 +108,21 @@ class Walk(Node):
             self.reference_y += self.side_length * sin_yaw
             self.target_yaw = self.normalize_angle(self.target_yaw + math.pi / 2)
             self.turning = True
-            self.turn_command = 0.0
-            self.best_remaining = math.inf
-            self.get_logger().info(f'Vértice {self.side}/4. Giro no eixo: linear.x = 0.')
-            self.turn_in_place(now, dt)
+            self.aligned_since = None
+            self.pause_motion(now)
+            self.get_logger().info(f'Vértice {self.side}/4. Giro de 90 graus.')
             return
 
         if not self.check_progress(remaining, self.DISTANCE_TOLERANCE, now, 'reta'):
             return
 
-        distance_to_stop = remaining - self.DISTANCE_TOLERANCE
-        braking_speed = math.sqrt(2.0 * self.LINEAR_BRAKING * distance_to_stop)
-        target_speed = min(self.linear_speed, max(self.MIN_LINEAR_APPROACH, braking_speed))
-        self.linear_command = min(target_speed, self.linear_command + self.LINEAR_ACCELERATION * dt)
+        accel_distance = min(0.40, self.side_length / 3.0)
+        brake_distance = min(0.55, self.side_length / 3.0)
+        ramp_up = 0.35 + 0.65 * max(0.0, progress) / accel_distance
+        ramp_down = remaining / brake_distance
 
         cmd = Twist()
-        cmd.linear.x = self.linear_command
+        cmd.linear.x = self.linear_speed * max(0.25, min(1.0, ramp_up, ramp_down))
 
         lateral_error = -dx * sin_yaw + dy * cos_yaw
         correction = max(-0.4, min(0.4, math.atan(0.8 * lateral_error)))
@@ -144,7 +135,7 @@ class Walk(Node):
     def steer(self, error, limit, now):
         derivative = 0.0
         new_integral = self.integral_error
-        if self.last_control_time is not None and now > self.last_control_time:
+        if self.last_control_time is not None:
             dt = now - self.last_control_time
             derivative = self.normalize_angle(error - self.last_heading_error) / dt
             new_integral = max(-0.5, min(0.5, self.integral_error + error * dt))
@@ -156,42 +147,42 @@ class Walk(Node):
             self.integral_error = new_integral
         return max(-limit, min(limit, output))
 
-    def turn_in_place(self, now, dt):
+    def turn_in_place(self, now):
         error = self.normalize_angle(self.target_yaw - self.pose[2])
         remaining = abs(error)
         if remaining <= self.YAW_TOLERANCE:
-            self.finish_turn(now, dt)
+            self.cmd_pub.publish(Twist())
+            if self.aligned_since is None:
+                self.aligned_since = now
+            elif now - self.aligned_since >= self.TURN_SETTLE_TIME:
+                self.finish_turn(now)
             return
 
+        self.aligned_since = None
         if not self.check_progress(remaining, math.radians(1.0), now, 'giro'):
             return
 
-        speed = min(self.turn_speed, max(self.MIN_TURN_APPROACH, 1.5 * remaining))
-        target_speed = math.copysign(speed, error)
-        max_change = self.ANGULAR_ACCELERATION * dt
-        change = max(-max_change, min(max_change, target_speed - self.turn_command))
-        self.turn_command += change
-
         cmd = Twist()
-        cmd.linear.x = 0.0
-        cmd.angular.z = self.turn_command
+        speed = min(self.turn_speed, max(0.20, 1.5 * remaining))
+        cmd.angular.z = math.copysign(speed, error)
         self.cmd_pub.publish(cmd)
 
-    def finish_turn(self, now, dt):
+    def finish_turn(self, now):
+        self.pause_motion(now)
         if self.side == 4:
             self.stopped = True
-            self.cmd_pub.publish(Twist())
             self.get_logger().info('Quadrado concluído.')
-            return
+        else:
+            self.side += 1
+            self.turning = False
+            self.get_logger().info(f'Lado {self.side}/4.')
 
-        self.side += 1
-        self.turning = False
-        self.linear_command = 0.0
+    def pause_motion(self, now):
+        self.cmd_pub.publish(Twist())
+        self.pause_until = now + self.CORNER_PAUSE
         self.last_control_time = None
         self.integral_error = 0.0
         self.best_remaining = math.inf
-        self.get_logger().info(f'Lado {self.side}/4.')
-        self.drive_straight(now, dt)
 
     def check_progress(self, remaining, step, now, phase):
         if remaining <= self.best_remaining - step:
