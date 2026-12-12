@@ -145,7 +145,7 @@ class HWInterface(Node):
         wl = vel_left / WHEEL_RADIUS_LEFT
         wr = vel_right / WHEEL_RADIUS_RIGHT
 
-        self.get_logger().info(f"Velocidade esquerda:{wl:.2f} Velocidade direita:{wr:.2f}", throttle_duration_sec=0.1)
+        # self.get_logger().info(f"Velocidade esquerda:{wl:.2f} Velocidade direita:{wr:.2f}", throttle_duration_sec=0.1)
 
         try:
             self.connection.write(pack_frame(struct.pack(CMD_FMT, wl, wr)))

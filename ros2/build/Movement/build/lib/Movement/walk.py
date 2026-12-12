@@ -173,7 +173,7 @@ class Walk(Node): #Basicamente me retorna só as velocidades que cada roda dever
 
         self.dist_projected = dx * math.cos(self.target_yaw) + dy * math.sin(self.target_yaw) #---> Vem da algebra Linear, dessa forma não considera a parte que o robo andou sem ser para o objetivo 
 
-        #self.get_logger().info(f"dx={dx:.3f} x={self.current_x:.3f} y={self.current_y:.2f}  dist={self.dist_projected:.2f}  cos={math.cos(self.target_yaw):.2f}")
+        self.get_logger().info(f"dx={dx:.3f} x={self.current_x:.3f} y={self.current_y:.2f}  dist={self.dist_projected:.2f}", throttle_duration_sec=0.1)
         if self.dist_projected >= target_distance:
             self.dist_projected = 0
             self.starting_turn = True
