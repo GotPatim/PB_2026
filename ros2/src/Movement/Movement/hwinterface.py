@@ -144,7 +144,6 @@ class HWInterface(Node):
 
         wl = vel_left / WHEEL_RADIUS_LEFT
         wr = vel_right / WHEEL_RADIUS_RIGHT
-
         try:
             self.connection.write(pack_frame(struct.pack(CMD_FMT, wl, wr)))
         except (serial.SerialException, OSError):

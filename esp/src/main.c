@@ -12,5 +12,7 @@ void app_main(void)
     if (init_tasks() != ESP_OK) {
         ESP_LOGE("MAIN", "Falha ao iniciar as tasks");
         return;
+    } else {
+        ESP_LOGE("MAIN", "Conectou");
     }
 }
