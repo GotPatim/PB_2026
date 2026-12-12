@@ -12,7 +12,7 @@ def generate_launch_description():
         Node(
             package='Movement',
             executable='walk',
-            #parameters=[{'side_lenght': 2.0, 'linear_speed': 0.2}],
+            parameters=[{'side_lenght': 2.0, 'linear_speed': 0.2}],
             name='walk',
             output='screen'
         ),
