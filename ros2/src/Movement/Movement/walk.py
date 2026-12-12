@@ -23,13 +23,13 @@ class Walk(Node): #Basicamente me retorna só as velocidades que cada roda dever
         #Variaveis pra simplificar as intruções
         LEFT = 1
         RIGHT = -1 
-        self.instructions = [("FOWARD", 13.0), 
+        self.instructions = [("FOWARD", 3.0), 
                              ("TURN", LEFT), 
-                             ("FOWARD", 9.0), 
+                             ("FOWARD", 1.0), 
                              ("TURN", LEFT), 
-                             ("FOWARD", 13.0), 
+                             ("FOWARD", 3.0), 
                              ("TURN", LEFT), 
-                             ("FOWARD", 9.0), 
+                             ("FOWARD", 1.0), 
                              ("TURN", LEFT),
                              ("STOP", None)] # Percurso q o robo precisa seguir
         self.instructions_step = 0
