@@ -138,7 +138,7 @@ class Walk(Node): #Basicamente me retorna só as velocidades que cada roda dever
 
 
 
-    def xmoveStraight(self, target_distance): # ------- OK # Principalmente acha a velocidade angular que o robo deve ter pra se manter reto
+    def moveStraight(self, target_distance): # ------- OK # Principalmente acha a velocidade angular que o robo deve ter pra se manter reto
         remaining = target_distance - self.dist_projected
 
         # Rampa: 1.0 longe
